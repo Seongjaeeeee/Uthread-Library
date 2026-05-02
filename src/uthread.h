@@ -4,6 +4,10 @@
 #include<stddef.h>
 typedef struct thread thread_t;
 typedef unsigned uthread_t;
+typedef struct thread_queue{
+    thread_t* head;
+    thread_t* tail;
+}thread_queue_t;
 typedef struct attr{
     int detachable;
     size_t stack_size;
@@ -11,12 +15,10 @@ typedef struct attr{
 typedef struct mutex{
     int lock;
     thread_t *owner;
-    thread_t *wait_head;//lock_queue
-    thread_t *wait_tail;
+    thread_queue_t wait_queue;
 } uthread_mutex_t; 
 typedef struct cond {
-    thread_t *wait_head;
-    thread_t *wait_tail;
+    thread_queue_t wait_queue;
 } uthread_cond_t;
 
 int uthread_create(uthread_t *tid, uthread_attr_t *attr,void* (*func)(void *), void *arg);

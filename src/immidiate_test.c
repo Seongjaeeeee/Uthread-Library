@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <unistd.h>
 #include "uthread.h"
 
 static uthread_mutex_t m;
@@ -12,9 +13,13 @@ void *worker1(void *arg) {
     printf("T1: acquired\n");
 
     /* lock을 쥔 채로 yield */
-    uthread_yield();
+    int cnt=0;
+    while(1){
+         
+        cnt++;
+        if(cnt==100000000)break;
+    }
     printf("T1: still holding\n");
-
     uthread_mutex_unlock(&m);
     printf("T1: unlocked\n");
 
@@ -27,7 +32,6 @@ void *worker2(void *arg) {
     printf("T2: before lock\n");
     uthread_mutex_lock(&m);
     printf("T2: acquired\n");
-
     uthread_mutex_unlock(&m);
     printf("T2: unlocked\n");
 
@@ -42,7 +46,6 @@ int main(void) {
     uthread_create(&t2, NULL,worker2, NULL);
 
     printf("MAIN: start\n");
-    uthread_yield();
     printf("MAIN: after first yield\n");
 
     uthread_join(t1, NULL);
